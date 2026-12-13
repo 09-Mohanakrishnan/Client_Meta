@@ -33,20 +33,6 @@ npm install
 By default, the application comes configured with standard local defaults, but you can customize them.
 
 Create a `.env` file in the `server/` directory:
-```env
-PORT=5001
-MONGODB_URI=mongodb://127.0.0.1:27017/adflow
-JWT_SECRET=supersecretjwtkeychangeinproduction12345
-CLIENT_URL=http://localhost:5173
-```
-
-Create a `.env` file at the root workspace folder for global reference:
-```env
-PORT=5001
-MONGODB_URI=mongodb://127.0.0.1:27017/adflow
-JWT_SECRET=supersecretjwtkeychangeinproduction12345
-CLIENT_URL=http://localhost:5173
-```
 
 ---
 
@@ -58,11 +44,7 @@ cd server
 npm run seed
 ```
 
-This will automatically create four default users:
-* **SUPER_ADMIN**: `superadmin@adflow.com` / `Password123`
-* **ADMIN**: `admin@adflow.com` / `Password123`
-* **EDITOR**: `editor@adflow.com` / `Password123`
-* **VIEWER**: `viewer@adflow.com` / `Password123`
+
 
 ---
 
