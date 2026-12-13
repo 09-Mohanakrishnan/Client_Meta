@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Calendar, ChevronDown } from 'lucide-react';
-import { useDateRange } from '../context/DateRangeContext';
+import { useDateRange, getLocalDateDaysAgo } from '../context/DateRangeContext';
 
 const DateRangePicker = () => {
   const { dateRange, selectRange } = useDateRange();
@@ -35,8 +35,8 @@ const DateRangePicker = () => {
     if (!dateRange.startDate || !dateRange.endDate) {
       return dateRange.label || 'Maximum';
     }
-    const start = new Date(dateRange.startDate);
-    const end = new Date(dateRange.endDate);
+    const start = new Date(dateRange.displayStartDate || dateRange.startDate);
+    const end = new Date(dateRange.displayEndDate || dateRange.endDate);
     if (isNaN(start.getTime()) || isNaN(end.getTime())) {
       return dateRange.label || 'Select Date Range';
     }
@@ -84,12 +84,12 @@ const DateRangePicker = () => {
             <form onSubmit={applyCustomRange} style={{ marginTop: '8px', borderTop: '1px solid #e4e6eb', paddingTop: '8px' }}>
               <div style={{ marginBottom: '6px' }}>
                 <label style={{ display: 'block', fontWeight: 700, color: '#8a8d91', fontSize: '10px', textTransform: 'uppercase', marginBottom: '2px' }}>Start</label>
-                <input type="date" value={customStart} onChange={(e) => setCustomStart(e.target.value)}
+                <input type="date" value={customStart} max={getLocalDateDaysAgo(0)} onChange={(e) => setCustomStart(e.target.value)}
                   style={{ width: '100%', border: '1px solid #dddfe2', borderRadius: '4px', padding: '4px 6px', fontSize: '12px', outline: 'none' }} />
               </div>
               <div style={{ marginBottom: '8px' }}>
                 <label style={{ display: 'block', fontWeight: 700, color: '#8a8d91', fontSize: '10px', textTransform: 'uppercase', marginBottom: '2px' }}>End</label>
-                <input type="date" value={customEnd} onChange={(e) => setCustomEnd(e.target.value)}
+                <input type="date" value={customEnd} max={getLocalDateDaysAgo(0)} onChange={(e) => setCustomEnd(e.target.value)}
                   style={{ width: '100%', border: '1px solid #dddfe2', borderRadius: '4px', padding: '4px 6px', fontSize: '12px', outline: 'none' }} />
               </div>
               <button type="submit" style={{

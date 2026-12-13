@@ -2,6 +2,29 @@ import React, { createContext, useContext, useState } from 'react';
 
 const DateRangeContext = createContext(null);
 
+// Local YYYY-MM-DD for the current system date minus N days (display only)
+export const getLocalDateDaysAgo = (daysAgo = 0) => {
+  const d = new Date();
+  d.setDate(d.getDate() - daysAgo);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+// Display-only dates relative to today for relative presets.
+// startDate/endDate (sent to the API) are NOT affected by this.
+const getDisplayDates = (label) => {
+  const offsets = {
+    'Last 7 days': [7, 1],
+    'Last 14 days': [14, 1],
+    'Last 28 days': [28, 1],
+    'Last 30 days': [30, 1],
+    'Today': [0, 0],
+    'Yesterday': [1, 1],
+    'Last 90 days': [89, 0],
+  };
+  const o = offsets[label];
+  return o ? { displayStartDate: getLocalDateDaysAgo(o[0]), displayEndDate: getLocalDateDaysAgo(o[1]) } : {};
+};
+
 export const DateRangeProvider = ({ children }) => {
   // Restore from localStorage or default to Last 7 days
   const [dateRange, setDateRangeState] = useState(() => {
@@ -9,17 +32,23 @@ export const DateRangeProvider = ({ children }) => {
       const saved = localStorage.getItem('meta_date_range');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && typeof parsed === 'object') return parsed;
+        if (parsed && typeof parsed === 'object') {
+          // Recompute display dates so they always reflect the current system date
+          const { displayStartDate: _ds, displayEndDate: _de, ...rest } = parsed;
+          return { ...rest, ...getDisplayDates(rest.label) };
+        }
       }
     } catch {}
     return {
       startDate: '2026-11-03',
       endDate: '2026-11-09',
       label: 'Last 7 days',
+      ...getDisplayDates('Last 7 days'),
     };
   });
 
-  const setDateRange = (newRange) => {
+  const setDateRange = (range) => {
+    const newRange = { ...range, ...getDisplayDates(range.label) };
     setDateRangeState(newRange);
     try {
       localStorage.setItem('meta_date_range', JSON.stringify(newRange));
